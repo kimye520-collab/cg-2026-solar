@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>헬리오라 관측 · 컴퓨터그래픽스 6주차</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body id="solar-lab">
+  <main class="wrap">
+    <section class="stage" aria-label="태양과 헬리오라 및 위성">
+      <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+      <canvas id="cv" tabindex="0" aria-label="3D 태양계. 드래그 또는 방향키로 회전, 휠 또는 더하기·빼기로 확대·축소"></canvas>
+      <span id="scene-label" class="scene-tag">변화 적용</span>
+      <span class="camera-hint">드래그 회전 · 휠 확대/축소</span>
+    </section>
+    <aside class="panel" aria-label="실습 2 설정">
+      <header>
+        <p class="eyebrow">컴퓨터그래픽스 · 실습 2</p>
+        <h1>헬리오라 관측</h1>
+        <p class="sub">일사가 강해지면 낮 쪽 암석에 청록색 광물이 드러납니다. 분화구에서 퍼진 화산재는 표면을 다시 덮습니다.</p>
+      </header>
+      <div id="ui" class="controls"></div>
+      <button type="button" id="reset">비교 시점 고정</button>
+      <p id="status" role="status" data-state="loading">텍스처 로딩 중</p>
+      <footer><a href="task1.html">실습 1 · 재질 실험실</a></footer>
+    </aside>
+  </main>
+  <script src="demo.js"></script>
+  <script type="module" src="task2.js"></script>
+</body>
+</html>
