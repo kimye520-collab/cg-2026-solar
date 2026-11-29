@@ -47,7 +47,7 @@ GPU 타이머를 지원하면 WebGL의 드로 패스 GPU 경과 시간을 사용
 | CPU | Intel Core i7-12650H | Apple M1 8코어 CPU |
 | GPU | Windows 조회: NVIDIA GeForce RTX 3060 Laptop GPU (PCI `10DE:2520`) · Intel UHD Graphics | Apple M1 8코어 GPU |
 | OS·브라우저 | Windows 11 Pro 빌드 26300 · Chrome 158.0.8127.37 | iPadOS 18.7.3 · Chrome for iPad (CriOS 158.0.8127.35) |
-| 전원 | AC 연결 · 배터리 100% · Windows 균형 조정 | iPad 전원 연결 상태 확인 불가 |
+| 전원 | AC 연결 · 배터리 100% · Windows 균형 조정 | 배터리 사용(충전기 미연결) |
 | WebGL 렌더러 | `ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)` | `Apple GPU` |
 | 측정 방식 | `EXT_disjoint_timer_query_webgl2` GPU 타이머 | 브라우저 동기화 포함 경과 시간 (`draw()` + `readPixels()`) |
 
