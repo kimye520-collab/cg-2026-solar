@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7주차 실습 2 · local / ray tracing / path tracing 성능 비교</title>
+<link rel="stylesheet" href="demo.css">
+<style>
+.wrap{grid-template-columns:minmax(0,1fr) 23rem;height:100vh;height:100dvh}
+.stage{display:flex;align-items:center;justify-content:center;min-height:300px;background:#101722}
+.stage canvas{width:min(100%,177.77vh);height:auto;aspect-ratio:16/9;max-width:none;max-height:none}
+.panel{overflow-y:auto}.actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
+#profile,#device,#profile-status,#status,#measure-status{margin:.45rem 0}
+#profile{color:var(--d-ink);overflow-wrap:anywhere}
+#device{overflow-wrap:anywhere;font-size:.8rem}
+.result{font-size:.82rem}.result table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.result th,.result td{padding:.25rem;border-bottom:1px solid var(--d-line);text-align:left}
+#log-details{margin-top:.55rem}summary{cursor:pointer}
+#measure-log{width:100%;color:var(--d-ink);background:var(--d-bg-soft);border:1px solid var(--d-line-strong)}
+@media(max-width:800px){.wrap{display:block;height:auto}.stage{position:sticky;top:0;z-index:1;height:auto;min-height:0;padding:.5rem}.stage canvas{width:min(100%,69vh)}.panel{max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage"><canvas id="cv" width="320" height="180" aria-label="같은 3D 방을 local, ray tracing, path tracing으로 그린 결과"></canvas></div>
+  <aside class="panel">
+    <h1>세 렌더링 방식 비교</h1>
+    <p class="sub">기기마다 공통 조건을 2~3세트 측정하고, 한 항목씩 바꿔 보세요.</p>
+    <p id="profile" class="note" aria-live="polite"></p>
+    <div id="ui"></div>
+    <div class="actions">
+      <button id="common" type="button">공통 조건 적용</button>
+      <button id="measure" type="button">세 방식 측정</button>
+    </div>
+    <p id="status" class="note"></p>
+    <p id="device" class="note"></p>
+    <p id="measure-status" role="status">한 세트에서 방식별 준비 1회와 기록 5회를 실행합니다.</p>
+    <div id="result" class="result"></div>
+    <div class="actions">
+      <button id="save" type="button">시작 설정 저장</button>
+      <button id="reset-profile" type="button">저장 지우기</button>
+      <button id="copy-log" type="button" disabled>측정 기록 복사</button>
+    </div>
+    <p id="profile-status" role="status"></p>
+    <details id="log-details">
+      <summary>측정 원자료와 읽는 법</summary>
+      <p class="note">이번 값은 5회의 중앙값, 종합 값은 같은 조건의 세트별 중앙값을 다시 모은 중앙값입니다. 기록은 이 탭에 남으므로 새로고침 전에 복사하세요.</p>
+      <textarea id="measure-log" rows="5" aria-label="세트별 측정 원자료 JSON" readonly></textarea>
+    </details>
+  </aside>
+</div>
+<script src="demo.js"></script>
+<script src="task2.js"></script>
+</body>
+</html>
