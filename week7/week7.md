@@ -1,6 +1,6 @@
 # 7주차 · 일식·월식과 렌더링 방식 비교
 
-두 실습을 배포했고 노트북 1대에서 공개 페이지를 측정했다. 두 번째 실물 기기 측정과 기기 간 비교가 남아 있다.
+노트북과 iPad 두 대에서 공개 페이지를 측정하고, 새로고침 후 각 브라우저가 저장한 설정으로 렌더링하는 화면을 확인했다. 노트북은 WebGL GPU 타이머, iPad는 브라우저 동기화 포함 경과 시간을 기록했다.
 
 | 실습 | GitHub Pages | 소스 |
 |---|---|---|
@@ -43,28 +43,25 @@ GPU 타이머를 지원하면 WebGL의 드로 패스 GPU 경과 시간을 사용
 
 | 항목 | 기기 A | 기기 B |
 |---|---|---|
-| 실물 기기 | ASUS TUF Dash F15 FX517ZM 노트북 |  |
-| CPU·메모리 | Intel Core i7-12650H · 16 GB |  |
-| Windows가 보고한 GPU | NVIDIA GeForce RTX 3060 Laptop GPU (PCI `10DE:2520`) · Intel UHD Graphics |  |
-| OS·브라우저 | Windows 11 Pro 빌드 26300 · Chrome 158.0.8127.37 |  |
-| 전원 | AC 연결 · 배터리 100% · Windows 균형 조정 |  |
-| WebGL 렌더러 | `ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)` |  |
-| 측정 방식 | `EXT_disjoint_timer_query_webgl2` GPU 타이머 |  |
+| 실물 기기 | ASUS TUF Dash F15 FX517ZM 노트북 | iPad Pro 11형(3세대) |
+| CPU | Intel Core i7-12650H | Apple M1 8코어 CPU |
+| GPU | Windows 조회: NVIDIA GeForce RTX 3060 Laptop GPU (PCI `10DE:2520`) · Intel UHD Graphics | Apple M1 8코어 GPU |
+| OS·브라우저 | Windows 11 Pro 빌드 26300 · Chrome 158.0.8127.37 | iPadOS 18.7.3 · Chrome for iPad (CriOS 158.0.8127.35) |
+| 전원 | AC 연결 · 배터리 100% · Windows 균형 조정 | iPad 전원 연결 상태 확인 불가 |
+| WebGL 렌더러 | `ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)` | `Apple GPU` |
+| 측정 방식 | `EXT_disjoint_timer_query_webgl2` GPU 타이머 | 브라우저 동기화 포함 경과 시간 (`draw()` + `readPixels()`) |
 
-Windows 장치 이름과 Chrome WebGL 디버그 조회 이름이 다르며 두 조회의 장치 ID는 `0x2520`이다. 모델명은 각각 관찰된 값으로 기록했다. 셰이더는 전용 광선 추적 가속의 사용 여부를 확인하는 시험을 수행하지 않는다.
+기기 A의 메모리는 16 GB다. Windows 장치 이름과 Chrome WebGL 디버그 조회 이름이 다르며 두 조회의 장치 ID는 `0x2520`이다. 기기 B의 CPU·GPU 코어 수는 제조사 사양을 따랐다. [Apple iPad Pro 11형(3세대) 기술 사양](https://support.apple.com/en-us/111897)
 
-### 실물 기기별 결과
+### 기기 A · GPU 타이머 결과
 
 기기 A 측정은 2026년 11월 30일 00:14–00:16 KST에 공개 Pages에서 진행했다. 표의 시간 단위는 ms이며, 공통·적정 값은 같은 조건의 세트 중앙값을 합친 종합 중앙값이다. [기기 A 측정 원자료](device-a-measurements.json)
 
-| 기기 | 조건 | Local | Ray | Path | 화면 |
-|---|---|---:|---:|---:|---|
-| A | 공통 · 640×360 / 8 / 2 / 켬 | 0.124 | 0.144 | 3.418 | [공통 Path](images/task2-device-a-common.png) |
-| A | 고부하 · 1920×1080 / 32 / 4 / 켬 | 0.081 | 0.323 | 53.746 | [고부하 Path](images/task2-device-a-high.png) |
-| A | 적정 · 1280×720 / 32 / 4 / 켬 | 0.045 | 0.148 | 25.390 | [적정 Path](images/task2-device-a-selected.png) · [새로고침](images/task2-device-a-restored.png) |
-| B | 공통 · 640×360 / 8 / 2 / 켬 |  |  |  |  |
-| B | 고부하 |  |  |  |  |
-| B | 적정 |  |  |  |  |
+| 조건 | Local (ms) | Ray (ms) | Path (ms) | 화면 |
+|---|---:|---:|---:|---|
+| 공통 · 640×360 / 8 / 2 / 켬 | 0.124 | 0.144 | 3.418 | [공통 Path](images/task2-device-a-common.png) |
+| 고부하 · 1920×1080 / 32 / 4 / 켬 | 0.081 | 0.323 | 53.746 | [고부하 Path](images/task2-device-a-high.png) |
+| 적정 · 1280×720 / 32 / 4 / 켬 | 0.045 | 0.148 | 25.390 | [적정 Path](images/task2-device-a-selected.png) · [새로고침](images/task2-device-a-restored.png) |
 
 공통 조건에서 측정한 세 세트의 중앙값을 개별로 적었다.
 
@@ -104,15 +101,40 @@ Local에서는 구가 불투명하고 바닥의 물체 그림자가 없다. Ray�
 |---|---|---|
 | ![1920×1080, 32표본, 4회 고급 켬 측정](images/task2-device-a-high.png) | ![1280×720, 32표본, 4회 고급 켬 측정](images/task2-device-a-selected.png) | ![Chrome에서 적정 설정을 복원해 자동으로 그린 Path 화면](images/task2-device-a-restored.png) |
 
-### 기기 B에서 남은 작업
+### 기기 B · 브라우저 동기화 포함 결과
 
-기기 A와 다른 실물 기기에서 [실습 2](https://kimye520-collab.github.io/cg-2026-solar/week7/task2.html)를 열고 아래 순서로 기록한다.
+사용자가 공개 Pages에서 직접 측정했다. 공통 조건은 캡처의 3세트 종합 중앙값, 960×540 기본 조건은 캡처의 1세트 중앙값을 옮겼다. 두 조건의 개별 렌더 시간은 수신 자료에 없다. 나머지 세 조건은 각각 1세트의 방식별 5회 원자료와 중앙값이 있다. 일부 측정 화면은 표시 모드가 Local이며, 결과 표는 같은 설정으로 Local·Ray·Path를 모두 측정한 값이다. [기기 B 측정 원자료](device-b-measurements.json)
 
-1. 공통 조건을 적용하고 **세 방식 측정**을 2~3세트 실행한다. 결과 표와 화면을 캡처한다.
-2. 공통 조건에서 해상도·표본·반사·고급 효과를 하나씩 바꾼다. 실제로 실행 가능한 가장 무거운 조건과 허용 시간을 만족하는 적정 조건을 각각 측정하고 캡처한다. 진행이 너무 느리면 멈춘 설정과 증상을 기록한다.
-3. **측정 기록 복사**로 원자료를 복사한 뒤 적정 화면에서 **시작 설정 저장**을 누른다. 새로고침하면 자동 시작 설정과 화면을 함께 캡처한다.
-4. 기기 모델, 확인 가능한 CPU/GPU, OS·브라우저 버전, 전원 상태, 화질 관찰과 적정 시간 기준을 원자료와 캡처에 덧붙인다. GL 렌더러와 측정 방식은 원자료에 포함된다.
+| 해상도 / 표본 / 반사 / 고급 효과 | Local (ms) | Ray (ms) | Path (ms) | 측정 근거 |
+|---|---:|---:|---:|---|
+| 공통 · 640×360 / 8 / 2 / 켬 | 1 | 2 | 9 | [공통 조건 캡처 · 3세트 종합](images/task2-device-b-common.jpg) |
+| 해상도 변경 · 960×540 / 8 / 2 / 켬 | 1 | 3 | 13 | [960×540 캡처 · 1세트 종합](images/task2-device-b-960x540.jpg) |
+| 고부하 · 1920×1080 / 32 / 4 / 켬 | 2 | 8 | 308 | [고부하 측정 화면](images/task2-device-b-high-measured.jpg) · 원자료 |
+| 고급 효과 켬 · 960×540 / 16 / 4 / 켬 | 2 | 3 | 42 | [효과 켬 측정 화면](images/task2-device-b-effects-on-measured.jpg) · 원자료 |
+| 저장 설정 · 960×540 / 16 / 4 / 끔 | 2 | 3 | 40 | [효과 끔 측정 화면](images/task2-device-b-effects-off-measured.jpg) · 원자료 |
+
+8표본·2회 반사·고급 켬을 고정하고 640×360에서 960×540으로 올렸을 때 Path 중앙값은 9→13 ms였다. 고급 효과만 끈 960×540·16표본·4회 조건에서는 Path가 42→40 ms였다. 효과 토글의 2 ms 차이는 1세트에서 관찰했다. Path 미리보기에서 효과를 켜면 구에 방의 색과 형태가 반사되고 유리 구가 빛을 굴절시킨다. 끄면 두 구의 표면이 불투명하게 보인다.
+
+| 기기 B · Path 고급 효과 켬 | 기기 B · Path 고급 효과 끔 |
+|---|---|
+| ![960×540에서 반사와 굴절 효과를 켠 Path 미리보기](images/task2-device-b-effects-on-preview.jpg) | ![같은 해상도와 표본·반사에서 효과를 끈 Path 미리보기](images/task2-device-b-effects-off-preview.jpg) |
+
+### 기기 B 시작 설정
+
+사용자가 iPad Chrome에 저장한 시작 설정은 **Local · 960×540 · 16표본 · 4회 반사 · 고급 효과 끔**이다. 새로고침 화면에 ‘이 브라우저에 저장한 설정’과 같은 제어값이 표시되고, 장면이 Local로 렌더링됐다. 같은 설정에서 측정한 Local·Ray·Path 중앙값은 각각 **2·3·40 ms**였다.
+
+빠른 첫 화면이 목적이라고 가정해 Local의 동기화 포함 경과 시간 16.7 ms 이하를 분석 기준으로 삼았다. 저장 조건의 Local 2 ms는 이 기준을 충족한다. 표본과 반사 횟수는 Path로 전환할 때 쓰며, Local 시간을 실제 화면 주사율이나 FPS로 환산할 수 없다.
+
+거울과 유리를 살펴보는 별도 Path 관찰 후보는 **960×540·8표본·2회·고급 효과 켬**으로 13 ms였다. 이 관찰 후보와 308 ms의 고부하 조건 사이에서 해상도·표본·반사 횟수가 함께 달라졌다. [960×540 Path 관찰 후보](images/task2-device-b-960x540.jpg)
+
+| 저장 조건의 측정 결과 | iPad Chrome에서 새로고침 후 자동 시작 |
+|---|---|
+| ![960×540, 16표본, 4회 반사, 고급 효과 끔으로 세 방식을 측정한 iPad 화면](images/task2-device-b-effects-off-measured.jpg) | ![저장한 제어값을 복원하고 Local 화면을 자동으로 렌더링한 iPad 화면](images/task2-device-b-restored.jpg) |
+
+### 두 기기에서 같은 조건 비교
+
+640×360·8표본·2회·고급 켬에서 두 기기 모두 Local, Ray, Path 순으로 측정값이 커졌다. 기기 A의 표는 GPU 타이머, 기기 B의 표는 드로 호출과 픽셀 읽기 동기화를 합친 경과 시간이다. 이 실험에서는 각 기기 안에서 렌더링 방식과 설정 변경에 따른 시간 변화를 비교했다.
 
 ### 작업 및 측정 기록
 
-Codex가 코드를 구현하고 보고서를 작성했다. 로컬 테스트와 기기 A 공개 Pages의 측정·캡처는 Codex가 해당 노트북의 Chrome으로 자동화했다. 사람이 직접 수행한 측정은 현재 기록에 없다.
+Codex가 코드를 구현하고 보고서를 작성했다. 로컬 테스트와 기기 A의 공개 Pages 측정·캡처는 Codex가 해당 노트북의 Chrome으로 자동화했다. 기기 B는 사용자가 iPad에서 직접 측정하고 Chrome의 시작 설정을 저장한 뒤, 새로고침 결과와 원자료를 제공했다.
