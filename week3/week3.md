@@ -1,27 +1,137 @@
-# 3주차 실습 2 보고서 — 나만의 행성 만들기
+# 3주차 실습 2 — 용암 행성과 청록색 가스 행성
 
-## ① 의도 — 무엇을 만들고 싶었는가?
-- **주제:** 식어가는 표면 아래로 용암이 계속 넘쳐흐르는 "젊은 용암 행성(Lava Planet)"을 표현하고자 했습니다.
-- **선정 이유:** 일반적인 정적인 행성보다 시간(`uTime`)에 따라 표면이 실시간으로 흐르고, 낮과 밤 구별 없이 스스로 빛을 내는 지형의 역동성을 시각화하고 싶었습니다.
-- **예시와의 차별점:** 예시의 가스 행성처럼 가로 줄무늬를 넣는 대신, 3D 절차적 노이즈의 Absolute 값(`abs()`)을 취해 갈라진 틈새 지형을 만들었습니다. 또한, 밤면(음영 지역)에서도 용암 틈새는 스스로 밝은 빛(Glow)을 뿜어내도록 설계했습니다.
+[실습 2 실행](./task2.html) · [공식 과제 안내](https://cg.catholic.ac.kr/~mgchoi/CG/weeks/week03/#9-assignment)
 
-## ② 방법 — 어떻게 만들었는가?
+## 의도
 
-1. **용암 틈새 지형 계산 (`abs` + `smoothstep`):**
-   ```glsl
-   float crack = smoothstep(0.08, 0.25, abs(n - 0.45));
-   
-   fbm() 노이즈 값 n에서 특정 기준치(0.45)를 뺀 뒤 절대값(abs)을 취하면 $0$에 가까운 미세한 선 모양의 틈새 영역이 만들어집니다. 이를 smoothstep으로 대비를 높여 굳은 암석 사이로 자라난 용암 줄기 패턴을 표현했습니다.
+용암 행성은 식은 암석 틈으로 용암이 계속 흐르는 젊은 행성을 표현했습니다. 밤면에서도 틈새가 빛나 지표 아래의 열이 느껴지도록 했습니다. 청록색 가스 행성은 대기 띠 사이를 움직이는 폭풍의 눈으로 깊은 대기의 흐름을 보여 줍니다. 수업 예시의 가로 띠에 경도가 변하는 타원형 폭풍과 자체 회전하는 나선형 구름을 더했습니다.
 
-   밤면에서도 빛나는 발광 효과 (Self-Glow):
+## 방법
 
-OpenGL Shading Language
-float glow = (1.0 - crack) * 1.5;
-vec3 color = albedo * (0.15 + 0.85 * diff) + (hotLava * glow * 0.8);
-일반적인 표면은 조명 내적값(diff)에 따라 밤면이 검게 가려지지만, 용암 틈새(1.0 - crack) 영역은 광원 유무와 상관없이 스스로 주황색 빛을 더해주어 밤에도 빛나는 뜨거운 용암 지형을 연출했습니다.
+### 용암의 틈새와 발광
 
-시도 중 시행착오 및 해결:
+- 물체 기준 단위 벡터 `S`에 `4.0`을 곱해 3차원 `fbm`을 샘플링합니다. 샘플 위치를 `uTime`에 따라 Y축 `0.15`, Z축 `0.05`의 속도로 옮겨 용암이 일렁이게 합니다.
+- `smoothstep(0.08, 0.25, abs(n - 0.45))`는 잡음값이 `0.45`에 가까운 곳에서 작아집니다. 이 값이 작은 곳에 노랑과 주황을, 큰 곳에 어두운 암석색을 섞어 갈라진 표면을 만듭니다.
+- `(1.0 - crack) * 1.5`로 계산한 발광량은 조명 항과 별도로 더합니다. 그래서 빛이 닿지 않는 부분에도 용암 틈새가 보입니다.
 
-문제점: 행성이 회전할 때 무늬가 따라 돌지 않고 제자리에 고정된 채 행성 내부만 스쳐 지나가는 현상이 발생했습니다.
+### 가스의 대기 띠와 이동하는 폭풍
 
-해결: 버텍스 셰이더에서 세계 변환 전의 정점 좌표인 vSurf = aNormal;을 내보낸 후, 프래그먼트 셰이더에서 무늬 계산 시 vNormal 대신 vSurf를 입력값으로 지정하여 무늬가 표면에 고정되어 자전하도록 수정했습니다.
+- `fbm(S * vec3(4.0, 12.0, 4.0) + vec3(uTime * 0.12, 0.0, 0.0))`으로 위도 방향의 변화를 촘촘하게 만들어 구름을 동서로 늘입니다. 샘플을 X축으로 이동시켜 구름을 변화시킵니다.
+- `sin(S.y * 29.0 + 4.0 * clouds)`에서 `S.y`는 위도에 해당합니다. 주기적으로 반복되는 값이 청록색의 밝은 띠와 어두운 띠를 만들고, `clouds`가 경계를 물결치게 합니다.
+- 폭풍은 `S.y = 0.20` 부근에서 `0.25 + uTime * 0.28`의 경도를 따라 이동합니다. 중심 기준 동서·남북 좌표를 각각 `0.31`, `0.15`로 나눠 타원을 만들고, 그 안에서 `sin(2.0 * angle - 13.0 * radius + uTime * 1.6)`으로 나선 구름을 움직입니다.
+- 가스 표면은 세계 기준 법선과 광원의 내적을 사용해 밝기가 달라집니다. 캡처에서 가스 행성의 밤면과 낮면 사이의 경계를 확인할 수 있습니다.
+
+### 좌표와 배치
+
+기존 용암 구현에서 세계 기준 법선으로 무늬를 계산하면 자전할 때 무늬가 표면과 따로 움직였습니다. 두 행성 모두 `vSurf`에서 얻은 물체 기준 좌표로 무늬를 계산하고, `vNormal`로 조명을 계산합니다. `uMaterial`로 재질을 고르며 같은 구 메시를 두 번 그립니다. 용암 행성은 기존 기울기 `0.32` rad와 자전 속도 `0.2 rad/s`를 사용합니다. 가스 행성은 기울기 `-0.18` rad에서 `-0.12 rad/s`로 자전하며 폭풍은 표면 위에서 별도로 이동합니다. 화면 폭이 높이의 `1.15`배보다 작을 때는 두 행성을 위아래로 배치하고 카메라에 여백을 둡니다.
+
+## 실행 캡처
+
+Orca 브라우저에서 실제 실행한 화면입니다. 배경과 행성 표면은 셰이더로 그렸으며 렌더링에는 이미지 텍스처를 사용하지 않았습니다.
+
+![기본 화면에서 왼쪽 용암 행성, 오른쪽 청록색 가스 행성과 밝은 폭풍](./images/task2-desktop.png)
+
+![390 × 844 화면에서 위쪽 용암 행성과 아래쪽 청록색 가스 행성](./images/task2-narrow.png)
+
+## AI 지원
+
+Codex가 기존 코드를 바탕으로 가스 행성의 재질과 화면 비율에 따른 배치, 보고서 정리를 구현했고 Orca 브라우저에서 두 화면의 실행 결과를 캡처했습니다.
+
+## 프래그먼트 셰이더 전체 코드
+
+```glsl
+#version 300 es
+precision highp float;
+
+in vec3 vColor;
+in vec3 vNormal;
+in vec3 vSurf;
+
+uniform float uTime;
+uniform int uMaterial;
+
+out vec4 fragColor;
+
+// 1) 3D 가짜 난수 함수
+float hash31(vec3 p) {
+  p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+// 2) 3D 노이즈 함수 (Smoothstep 보간 적용)
+float noise3(vec3 x) {
+  vec3 i = floor(x);
+  vec3 f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash31(i + vec3(0,0,0)), hash31(i + vec3(1,0,0)), f.x),
+                 mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x),
+                 mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+
+// 3) fBm (Fractional Brownian Motion) - 여러 겹의 노이즈 중첩
+float fbm(vec3 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    v += a * noise3(p);
+    p *= 2.02;
+    a *= 0.5;
+  }
+  return v;
+}
+
+vec3 lavaSurface(vec3 S, float diff) {
+  // [계산 1] 시간이 지남에 따라 일렁이는 용암 표면 노이즈
+  vec3 flowPos = S * 4.0 + vec3(0.0, uTime * 0.15, uTime * 0.05);
+  float n = fbm(flowPos);
+
+  // [계산 2] 갈라진 용암 틈새 표현 (abs 함수 활용)
+  float crack = smoothstep(0.08, 0.25, abs(n - 0.45));
+
+  // [계산 3] 색상 구성 (굳은 암석 vs 뜨거운 용암)
+  vec3 darkRock = vec3(0.08, 0.06, 0.07);  // 식은 암석 (어두운 회색)
+  vec3 hotLava  = vec3(1.0, 0.35, 0.05);   // 뜨거운 용암 (주황)
+  vec3 coreLava = vec3(1.0, 0.9, 0.3);    // 매우 뜨거운 중심부 (노랑)
+
+  // 틈새(crack)가 좁은 곳일수록 용암 색상으로 표현
+  vec3 lavaColor = mix(coreLava, hotLava, crack * 3.0);
+  vec3 albedo = mix(lavaColor, darkRock, crack);
+
+  // 발광 효과: 용암은 밤면에서도 스스로 빛을 냅니다.
+  float glow = (1.0 - crack) * 1.5;
+  return albedo * (0.15 + 0.85 * diff) + (hotLava * glow * 0.8);
+}
+
+vec3 gasSurface(vec3 S, float diff) {
+  // 위도 방향으로 촘촘하게 샘플링해 동서로 긴 구름을 만듭니다.
+  float clouds = fbm(S * vec3(4.0, 12.0, 4.0) + vec3(uTime * 0.12, 0.0, 0.0));
+  float band = 0.5 + 0.5 * sin(S.y * 29.0 + 4.0 * clouds);
+  vec3 albedo = mix(vec3(0.025, 0.24, 0.32), vec3(0.43, 0.93, 0.82),
+                    smoothstep(0.12, 0.86, band));
+  albedo *= 0.70 + 0.52 * clouds;
+
+  // 폭풍 중심은 일정 위도에서 이동하고, 그 주변에 타원형 소용돌이가 생깁니다.
+  float longitude = 0.25 + uTime * 0.28;
+  vec3 east = vec3(cos(longitude), 0.0, -sin(longitude));
+  vec3 center = vec3(0.98 * sin(longitude), 0.20, 0.98 * cos(longitude));
+  vec2 offset = vec2(dot(S, east) / 0.31, (S.y - center.y) / 0.15);
+  float radius = length(offset);
+  float storm = (1.0 - smoothstep(0.65, 1.15, radius)) * step(0.0, dot(S, center));
+  float angle = atan(offset.y, offset.x + 0.00001);
+  float spiral = 0.5 + 0.5 * sin(2.0 * angle - 13.0 * radius + uTime * 1.6);
+  float eye = 1.0 - smoothstep(0.12, 0.28, radius);
+  vec3 stormColor = mix(vec3(0.08, 0.38, 0.47), vec3(0.85, 0.99, 0.88), spiral);
+  stormColor = mix(stormColor, vec3(0.03, 0.22, 0.29), eye);
+  return mix(albedo, stormColor, storm) * (0.15 + 0.85 * diff);
+}
+
+void main() {
+  vec3 N = normalize(vNormal);
+  vec3 S = normalize(vSurf);
+  vec3 L = normalize(vec3(0.8, 0.5, 0.6));
+  float diff = max(dot(N, L), 0.0);
+  vec3 color = uMaterial == 0 ? lavaSurface(S, diff) : gasSurface(S, diff);
+  fragColor = vec4(color, 1.0);
+}
+```

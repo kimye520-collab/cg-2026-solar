@@ -52,6 +52,9 @@
 
 /* 도(degree)를 라디안으로 바꿉니다. 실습 도구의 deg() 와 같습니다. */
 const deg = d => d * Math.PI / 180;
+const EARTH_RADIUS_KM = 6371;
+const ARIRANG_3_SIZE_KM = 0.0035;
+const SATELLITE_SIZE_IN_EARTH_RADII = ARIRANG_3_SIZE_KM / EARTH_RADIUS_KM;
 
 /* 지구 — 실습 도구에서 놓은 순서 그대로입니다 */
 function earthMatrix(t) {
@@ -72,7 +75,7 @@ function moonMatrix(t) {
   return M;
 }
 
-/* 인공위성 — 실습 도구에서 놓은 순서 그대로입니다 */
+/* 인공위성 — 3.5 m를 km로 환산한 뒤 지구 반지름으로 나눕니다. */
 function satelliteMatrix(t) {
   let M = M4.identity(M4.create());
   M = M4.scale(M, M, [0.015, 0.015, 0.015]);   // 크기(균등) 0.015배
@@ -80,7 +83,8 @@ function satelliteMatrix(t) {
   M = M4.rotateZ(M, M, deg(t * (360 / 5928)));   // 회전 Rz(t*(360 / 5928)도)
   M = M4.translate(M, M, [1.1086, 0, 0]);   // 이동 T(1.1086, 0, 0)
   M = M4.rotateZ(M, M, deg(180));   // 회전 Rz(180도)
-  M = M4.scale(M, M, [0.00055, 0.00055, 0.00055]);   // 크기(균등) 0.00055배
+  const size = SATELLITE_SIZE_IN_EARTH_RADII;
+  M = M4.scale(M, M, [size, size, size]);
   return M;
 }
 
