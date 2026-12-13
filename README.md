@@ -38,7 +38,7 @@ cg-2026-solar/
 |---|---|---|---|---|
 | 2 | [Task 1](https://kimye520-collab.github.io/cg-2026-solar/week2/task1.html) · [Task 2](https://kimye520-collab.github.io/cg-2026-solar/week2/task2.html) · [Task 3](https://kimye520-collab.github.io/cg-2026-solar/week2/task3.html) | [week2.md](week2/week2.md) | 지구·달·아리랑 3호를 km 단위 실제 비율로 배치했다. 공통 배율을 사슬 맨 왼쪽에 두어 NDC로 정규화했고, Task 3에서 보이도록 크기를 과장했다. | 카메라 거리 9 km가 지구 안이라 화면이 단색이었다. 위성 입력이 제원과 달라 출처와 대조해 궤도 7,056 km, 본체 지름 2.0 m·높이 3.4 m, 시간 단위를 1시간으로 맞췄다. |
 | 3 | [실습 1](https://kimye520-collab.github.io/cg-2026-solar/week3/task1.html) · [실습 2](https://kimye520-collab.github.io/cg-2026-solar/week3/task2.html) | [week3.md](week3/week3.md) | 이동·회전 곱 순서를 비교하고 법선을 색으로 시각화했다. 실습 2는 물체 좌표 무늬로 용암 행성과 가스 행성을 만들었다. | 세계 좌표 법선으로 무늬를 계산해 자전할 때 무늬가 표면과 따로 움직였다. 물체 좌표 `vSurf`로 바꿨다. 두 곱 순서의 화면이 같았던 이유는 이동이 회전축 위에 있기 때문이었다. |
-| 4 | [기본](https://kimye520-collab.github.io/cg-2026-solar/week4/baseline/) · [개선](https://kimye520-collab.github.io/cg-2026-solar/week4/improved/) | [week4.md](week4/week4.md) | 8개 관찰 과제를 기본 346초, 개선 25초에 각각 8/8 완료했다. 대상별 카메라 이동과 O1·O2 직교 비교 뷰를 추가했다. 기본 버전 2회차는 235초에 8개를 시도해 6개가 모델과 일치했다. | 트랙볼만으로 명판 정면과 전면·측면 비교 각도를 맞추기 어려웠다. 직교 뷰에서는 주변 구조가 비교 대상을 가려 임시 숨김을 넣었다. |
+| 4 | [기본](https://kimye520-collab.github.io/cg-2026-solar/week4/baseline/) · [개선](https://kimye520-collab.github.io/cg-2026-solar/week4/improved/) | [week4.md](week4/week4.md) | 8개 관찰 과제를 기본 346초, 개선 25초에 각각 8/8 완료했다. 대상별 카메라 이동과 O1·O2 직교 비교 뷰를 추가했다. 별도 2회차는 같은 8개 지점을 기본 235초, 개선 124초에 시도했다(47.2% 단축). | 트랙볼만으로 명판 정면과 전면·측면 비교 각도를 맞추기 어려웠다. 직교 뷰에서는 주변 구조가 비교 대상을 가려 임시 숨김을 넣었다. |
 | 5 | [실습 1](https://kimye520-collab.github.io/cg-2026-solar/week5/task1.html) · [실습 2](https://kimye520-collab.github.io/cg-2026-solar/week5/task2.html) | [week5.md](week5/week5.md) | 월드 좌표 Phong 조명과 점광원·방향광·스포트라이트를 비교했다. 실습 2는 광원별 diffuse·specular를 따로 더했다. | 법선 행렬의 역전치와 방향광 벡터의 부호를 바로잡아야 했다. `max`를 빼도 화면이 같아 음수 채널이 0으로 잘리는 것을 픽셀 비교로 확인했다. |
 | 6 | [실습 1](https://kimye520-collab.github.io/cg-2026-solar/week6/task1.html) · [실습 2](https://kimye520-collab.github.io/cg-2026-solar/week6/task2.html) | [week6.md](week6/week6.md) | PBR 재질 실험실과 일사·화산재 두 마스크로 재질이 변하는 행성 헬리오라를 만들었다. | 좁은 화면에서 태양과 위성이 화면 밖에 있었다. 화산재 마스크가 검게 보였는데 분화구가 행성 뒤쪽에 있었기 때문이라 비교 시점 고정을 넣었다. |
 | 7 | [실습 1](https://kimye520-collab.github.io/cg-2026-solar/week7/task1.html) · [실습 2](https://kimye520-collab.github.io/cg-2026-solar/week7/task2.html) | [week7.md](week7/week7.md) | 그림자 광선으로 일식·월식을 구현했다. 노트북과 iPad에서 Local·Ray·Path 시간을 재고 시작 설정을 저장했다. | 브라우저가 기기 종류를 확실히 알려 주지 않아 기기별 설정을 localStorage로 저장했다. 보고서의 iPad 전원 상태가 잘못 적혀 사용자 확인으로 고쳤다. |
@@ -59,4 +59,4 @@ cg-2026-solar/
 
 - 루트 통합 장면은 2~7주차 개념을 모은 것이다. 8주차 요구인 래스터화↔ray tracing 전환은 아직 없다.
 - 주차별 실습 파일은 제출 당시처럼 각 폴더에서 독립 실행된다. `src/` 모듈을 공유하도록 옮기지 않았다.
-- 4주차 개선 버전은 기본 버전 2회차 뒤에 다시 재지 않았고, 두 버전 모두 조작 횟수 기록이 없다.
+- 4주차 2회차는 기본 다음 개선 순서로 같은 순서를 재서 학습 효과가 섞여 있고, 개선본 O1·O2는 정답을 미리 안내받은 뒤의 응답이다. 두 회차 모두 조작 횟수 기록이 없다.
