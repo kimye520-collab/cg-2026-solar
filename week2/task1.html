@@ -63,7 +63,7 @@ function earthMatrix(t) {
 /* 달 — 실습 도구에서 놓은 순서 그대로입니다 */
 function moonMatrix(t) {
   let M = M4.identity(M4.create());
-  M = M4.rotateZ(M, M, deg(t * (360 / 27.3)));   // 회전 Rz(t*(360/27.3)도)
+  M = M4.rotateZ(M, M, deg(t * (360 / (27.3 * 24))));   // 회전 Rz(t*(360/(27.3*24))도)
   M = M4.translate(M, M, [384400, 0, 0]);   // 이동 T(384400, 0, 0)
   M = M4.rotateZ(M, M, deg(180));   // 회전 Rz(180도)
   M = M4.scale(M, M, [1737.4, 1737.4, 1737.4]);   // 크기(균등) 1737.4배
@@ -73,11 +73,11 @@ function moonMatrix(t) {
 /* 인공위성 — 실습 도구에서 놓은 순서 그대로입니다 */
 function satelliteMatrix(t) {
   let M = M4.identity(M4.create());
-  M = M4.rotateX(M, M, deg(98.1266));   // 회전 Rx(98.1266도)
-  M = M4.rotateZ(M, M, deg(t * (360 / 5928)));   // 회전 Rz(t*(360 / 5928)도)
-  M = M4.translate(M, M, [7063.096, 0, 0]);   // 이동 T(7063.096, 0, 0)
+  M = M4.rotateX(M, M, deg(98.1));   // 회전 Rx(98.1도)
+  M = M4.rotateZ(M, M, deg(t * (360 / (98.6 / 60))));   // 회전 Rz(t*(360/(98.6/60))도)
+  M = M4.translate(M, M, [7056, 0, 0]);   // 이동 T(7056, 0, 0)
   M = M4.rotateZ(M, M, deg(180));   // 회전 Rz(180도)
-  M = M4.scale(M, M, [0.0035, 0.0035, 0.0035]);   // 크기(균등) 0.0035배
+  M = M4.scale(M, M, [0.002 / 1.2, 0.0034 / 1.2, 0.002 / 1.2]);   // 크기 S(0.002/1.2, 0.0034/1.2, 0.002/1.2)
   return M;
 }
 
@@ -92,7 +92,8 @@ const OBJECTS = [
   { name: '인공위성', color: [0.95, 0.72, 0.35], shape: 'satellite', matrix: satelliteMatrix },
 ];
 
-/* 시간이 흐르는 속도와 되돌아가는 지점 (실습 도구와 같은 규칙) */
+/* 시간이 흐르는 속도와 되돌아가는 지점 (실습 도구와 같은 규칙)
+   t 의 단위는 1시간이다. 달은 27.3일×24시간, 위성은 98.6분÷60분마다 한 바퀴 돈다. */
 const T_SPEED = 0.5;
 const T_MAX = 20;
 
