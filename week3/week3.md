@@ -1,6 +1,33 @@
-# 3주차 실습 2 — 용암 행성과 청록색 가스 행성
+# 3주차 · 행렬 순서와 셰이더
 
-[실습 2 실행](./task2.html) · [공식 과제 안내](https://cg.catholic.ac.kr/~mgchoi/CG/weeks/week03/#9-assignment)
+## 실습 1 · 순서 비교와 법선 시각화
+
+[실습 1 실행](https://kimye520-collab.github.io/cg-2026-solar/week3/task1.html) · [모델 행렬](task1.html#L412)
+
+열벡터에 적용할 때 오른쪽 변환부터 계산한다. T는 (0, 1.9, 0) 이동, R은 Y축 회전이다. R이 이동 벡터를 바꾸지 않아 두 경우 모두 공 중심은 (0, 1.9, 0)에 머문다. X 방향으로 옮긴 뒤 Y축으로 돌린다면 중심도 원을 그린다.
+
+| T × R · 회전 후 이동 | R × T · 이동 후 회전 (현재 코드) |
+|---|---|
+| ![회전 후 이동](images/translate-rotate.png) | ![이동 후 회전](images/rotate-translate.png) |
+
+Codex가 브라우저에서 시간을 2초로 고정하고 공의 곱 순서만 바꿔 각각 캡처했다. 두 PNG의 해시가 같다. [기존 장면 1](week3_1.png)과 [기존 장면 2](week3_2.png)는 시점과 촬영 조건이 같다는 기록이 없어 참고용으로 남겼다.
+
+### 8단계 · 법선색
+
+```glsl
+void main() {
+  vec3 N = normalize(vNormal);
+  fragColor = vec4(N * 0.5 + 0.5, 1.0);
+}
+```
+
+법선 성분의 범위 −1~1을 RGB의 0~1로 옮긴다. 위를 향한 바닥은 Y 성분이 1이므로 녹색이 강하고, 구는 표면 방향에 따라 색이 연속적으로 변한다.
+
+![기존 법선색 화면](week3_3.png)
+
+## 실습 2 — 용암 행성과 청록색 가스 행성
+
+[실습 2 실행](https://kimye520-collab.github.io/cg-2026-solar/week3/task2.html) · [공식 과제 안내](https://cg.catholic.ac.kr/~mgchoi/CG/weeks/week03/#9-assignment)
 
 ## 의도
 
