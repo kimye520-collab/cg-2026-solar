@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 나만의 태양계 첫 캔버스</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #111; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #panel {
+    position: fixed; left: 12px; top: 12px; max-width: min(420px, calc(100vw - 24px));
+    padding: 10px 12px; border-radius: 8px; background: rgba(5, 8, 14, .82); color: #e7ecf3;
+    font: 13px/1.5 system-ui, "Malgun Gothic", sans-serif;
+  }
+  #panel[hidden] { display: none; }
+  #panel h1 { font-size: 15px; margin: 0 0 4px; }
+  #panel p { margin: 4px 0; }
+  #panel dl { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; margin: 6px 0; }
+  #panel dt { color: #9fb0c3; }
+  #panel dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #panel a { color: #7cc4ff; }
+  #panel a[aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
+  #panel button { font: inherit; background: #141c28; color: #e7ecf3; border: 1px solid #2a3546; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+  .warn { color: #ffb36b; }
+  #nogl { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: 18px system-ui, sans-serif; text-align: center; padding: 2rem; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas" aria-label="1주차 WebGL 캔버스"></canvas>
+<div id="panel">
+  <h1>1주차 · 첫 WebGL 캔버스</h1>
+  <p id="mode"></p>
+  <dl>
+    <dt>컨텍스트</dt><dd id="ctx">-</dd>
+    <dt>clearColor</dt><dd id="color">-</dd>
+    <dt>CSS 크기</dt><dd id="css">-</dd>
+    <dt>DPR</dt><dd id="dpr">-</dd>
+    <dt>그리기 버퍼</dt><dd id="buf">-</dd>
+  </dl>
+  <p id="match"></p>
+  <p>
+    <a href="./">기본</a> ·
+    <a href="?exp=orange">실험 1 주황</a> ·
+    <a href="?exp=noresize&amp;marker">실험 2 resize 제거</a> ·
+    <a href="?exp=webgl1">실험 3 WebGL1</a>
+  </p>
+  <p>
+    <a href="?marker">기본 + 기준 사각형</a> ·
+    <a href="original.html">9월 원본</a> ·
+    <a href="../">통합 장면</a> ·
+    <a href="https://github.com/kimye520-collab/cg-2026-solar/blob/main/week1/week1.md">보고서</a>
+  </p>
+  <button id="hide" type="button">패널 숨기기 (H)</button>
+</div>
+<script>
+  // 실험은 주소의 ?exp= 값으로만 바뀐다. 값이 없으면 정상 기본 동작이다.
+  //   ?exp=orange   → clearColor(1.0, 0.5, 0.0, 1.0)
+  //   ?exp=noresize → draw()에서 resize() 호출을 뺀다
+  //   ?exp=webgl1   → getContext('webgl2') 대신 getContext('webgl')
+  //   &marker       → 화면 중앙에 64 CSS px 정사각형(scissor + clear)을 그린다
+  const params = new URLSearchParams(location.search);
+  const EXP = ['orange', 'noresize', 'webgl1'].includes(params.get('exp')) ? params.get('exp') : '';
+  const MARKER = params.has('marker');
+  const CONTEXT = EXP === 'webgl1' ? 'webgl' : 'webgl2';
+  // 9월 원본에서 고른 깊은 청색 배경 (강의 예제 기본값은 0.08, 0.10, 0.14)
+  const CLEAR = EXP === 'orange' ? [1.0, 0.5, 0.0, 1.0] : [0.09, 0.35, 0.55, 1.0];
+
+  const canvas = document.getElementById('glcanvas');
+  const gl = canvas.getContext(CONTEXT);
+
+  const panel = document.getElementById('panel');
+  const $ = (id) => document.getElementById(id);
+  for (const a of panel.querySelectorAll('a')) {
+    const href = a.getAttribute('href');
+    if (href === (EXP ? '?exp=' + EXP + (MARKER ? '&marker' : '') : (MARKER ? '?marker' : './'))) a.setAttribute('aria-current', 'page');
+  }
+  const MODE_TEXT = {
+    '': '정상 기본 동작: WebGL2, 매 프레임 resize(), 9월 원본의 청색 배경',
+    orange: '실험 1: clearColor를 (1.0, 0.5, 0.0, 1.0)으로 바꿈',
+    noresize: '실험 2: draw()에서 resize() 호출을 뺌. 창 크기를 바꿔 보세요',
+    webgl1: "실험 3: getContext('webgl')로 WebGL1 컨텍스트를 요청함",
+  };
+  $('mode').textContent = MODE_TEXT[EXP];
+  $('hide').onclick = () => { panel.hidden = true; };
+  addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') panel.hidden = !panel.hidden; });
+
+  if (!gl) {
+    console.error(`getContext('${CONTEXT}')가 null을 반환했습니다.`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="nogl">이 브라우저에서는 ${CONTEXT === 'webgl2' ? 'WebGL2' : 'WebGL'}를 사용할 수 없습니다.</div>`);
+  } else {
+    console.log(`getContext('${CONTEXT}') 준비 완료:`, gl.getParameter(gl.VERSION));
+
+    // CSS 픽셀 크기 × devicePixelRatio = 실제 그리기 버퍼 크기 (고해상도 화면 대응)
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.floor(canvas.clientWidth * dpr);
+      const h = Math.floor(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    // 버퍼 픽셀 기준 정사각형. 버퍼가 창과 다르면 늘어나 직사각형으로 보인다.
+    function drawMarker() {
+      const side = Math.round(64 * (window.devicePixelRatio || 1));
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(Math.floor((canvas.width - side) / 2), Math.floor((canvas.height - side) / 2), side, side);
+      gl.clearColor(1.0, 1.0, 1.0, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.disable(gl.SCISSOR_TEST);
+    }
+
+    function updatePanel() {
+      const dpr = window.devicePixelRatio || 1;
+      const ew = Math.floor(canvas.clientWidth * dpr), eh = Math.floor(canvas.clientHeight * dpr);
+      $('ctx').textContent = gl.getParameter(gl.VERSION);
+      $('color').textContent = CLEAR.map((v) => v.toFixed(2)).join(', ');
+      $('css').textContent = `${canvas.clientWidth} × ${canvas.clientHeight}`;
+      $('dpr').textContent = String(dpr);
+      $('buf').textContent = `${canvas.width} × ${canvas.height}`;
+      const ok = canvas.width === ew && canvas.height === eh;
+      $('match').textContent = ok ? `버퍼 = CSS × DPR (${ew} × ${eh}) 일치` : `버퍼가 CSS × DPR (${ew} × ${eh})와 다름 → 늘어나 흐리게 표시됨`;
+      $('match').className = ok ? '' : 'warn';
+    }
+
+    function draw() {
+      if (EXP !== 'noresize') resize();
+      gl.clearColor(CLEAR[0], CLEAR[1], CLEAR[2], CLEAR[3]); // R, G, B, A — 각 값은 0~1
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (MARKER) drawMarker();
+      updatePanel();
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
