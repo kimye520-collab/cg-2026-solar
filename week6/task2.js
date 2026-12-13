@@ -102,7 +102,7 @@ void main() {
     vec3 dust = srgbToLinear(vec3(.52, .29, .41));
     // 퇴적층을 두 번째로 섞어 겹친 곳의 광물을 덮는다.
     base = mix(mix(base, crystal, mineral), dust, ash);
-    rough = mix(mix(rough, .22, mineral), .95, ash);
+    rough = mix(mix(rough, .85, mineral), .95, ash);
     metal = mix(mix(metal, .67, mineral), .02, ash);
   }
   vec3 N = mappedNormal(geoN, vP, uv, uNormal, uBody == 0 ? 1.65 : .8);
